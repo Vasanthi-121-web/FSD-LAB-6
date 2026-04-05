@@ -1,0 +1,108 @@
+Lab 6: Execute Browser Notifications
+Objective: Implement basic push notifications for a React app using the built-in browser Notification API.
+
+Step 1: Project Setup
+If you don't already have a React app, you can create one quickly using Vite.
+1. Open your terminal and run:
+Bash
+npm create vite@latest notification-app -- --template react
+cd notification-app
+npm install
+
+Step 2: Create the Notification Component
+We will build a simple component that requests permission from the user and, if granted, displays a custom browser notification.
+Create a new file named `NotificationDemo.jsx` inside the `src/components` folder (create `components` folder if it doesn't exist).
+
+File: src/components/NotificationDemo.jsx
+JavaScript
+import React, { useState, useEffect } from 'react';
+
+export default function NotificationDemo() {
+  const [permission, setPermission] = useState(Notification.permission);
+
+  // Request permission from the user
+  const requestPermission = () => {
+    if (!('Notification' in window)) {
+      alert('This browser does not support desktop notification');
+      return;
+    }
+
+    Notification.requestPermission().then((perm) => {
+      setPermission(perm);
+    });
+  };
+
+  // Trigger the notification
+  const showNotification = () => {
+    if (permission === 'granted') {
+      const notification = new Notification('Hello from React!', {
+        body: 'This is a basic push notification.',
+        icon: 'https://vitejs.dev/logo.svg', // custom icon URL
+      });
+
+      // Optional: open a url when the user clicks the notification
+      notification.onclick = (e) => {
+        e.preventDefault();
+        window.open('https://react.dev', '_blank');
+      };
+    } else {
+      alert('You have not granted permission to show notifications.');
+    }
+  };
+
+  return (
+    <div style={{ padding: '20px', border: '1px solid #ccc', borderRadius: '8px', maxWidth: '400px', margin: '20px auto' }}>
+      <h2>Browser Notifications</h2>
+      <p>Current Permission Status: <strong>{permission}</strong></p>
+      
+      {permission !== 'granted' && (
+        <button onClick={requestPermission} style={{ padding: '10px 15px', marginRight: '10px' }}>
+          Request Permission
+        </button>
+      )}
+
+      <button 
+        onClick={showNotification} 
+        disabled={permission !== 'granted'}
+        style={{ padding: '10px 15px', cursor: permission === 'granted' ? 'pointer' : 'not-allowed' }}
+      >
+        Show Notification
+      </button>
+    </div>
+  );
+}
+
+Step 3: Integrate into the Main App
+Now we import and render our new Notification component inside `App.jsx`.
+
+File: src/App.jsx
+JavaScript
+import React from 'react';
+import NotificationDemo from './components/NotificationDemo';
+import './App.css';
+
+function App() {
+  return (
+    <div className="App" style={{ textAlign: 'center', fontFamily: 'sans-serif' }}>
+      <header>
+        <h1>React Notification API Lab</h1>
+      </header>
+      <main>
+        <NotificationDemo />
+      </main>
+    </div>
+  );
+}
+
+export default App;
+
+Step 4: Run the Application
+Start the development server:
+Bash
+npm run dev
+
+Testing Steps:
+1. Open the preview URL (usually http://localhost:5173).
+2. Click the "Request Permission" button. The browser will prompt you to "Allow" or "Block" notifications.
+3. Once allowed, the status flips to "granted".
+4. Click the "Show Notification" button, and you will see a native desktop/browser popup on your screen!
